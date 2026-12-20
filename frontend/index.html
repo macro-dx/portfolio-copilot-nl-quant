@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Co-Pilot (NL-to-Quant Engine) | Fernando Nuno, CFA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="../../index.html" class="brand-link">Fernando Nuno, CFA</a>
+        <span class="header-sep" aria-hidden="true">|</span>
+        <nav class="suite-nav" aria-label="App Builds suite">
+          <a href="../sec-redline-agent/index.html" class="suite-tab">SEC Redline Agent</a>
+          <a href="../earnings-signal-engine/index.html" class="suite-tab">Earnings Signal</a>
+          <a href="../ic-memo-agent/index.html" class="suite-tab">IC Memo Agent</a>
+          <a href="../black-litterman-optimizer/index.html" class="suite-tab">Black-Litterman</a>
+          <a href="../factor-attribution/index.html" class="suite-tab">Factor Attribution</a>
+          <a href="#" class="suite-tab active" aria-current="page">Portfolio Co-Pilot</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <a href="../../index.html#app-builds" class="nav-link">&larr; Portfolio</a>
+        <a href="https://github.com/macro-dx/portfolio-copilot-nl-quant" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-main">
+
+    <!-- 1. Hero + SQL Sandbox Guardrails -->
+    <section class="hero-band">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow-row"><span class="pulse-dot"></span> AI-Native Portfolio Engineering &middot; Build 06</div>
+          <h1 class="page-title">Portfolio Co-Pilot (NL-to-Quant Engine)</h1>
+          <p class="page-lead">
+            Translates plain-English portfolio manager questions into validated read-only SQLite SQL and deterministic Python risk analytics. Enforces strict AST/keyword write-blocking guardrails so zero destructive queries or hallucinated numbers ever reach production.
+          </p>
+        </div>
+
+        <div class="guard-box">
+          <div class="guard-head">
+            <span class="mono">SQL Sandbox &amp; Execution Guardrails</span>
+            <span class="tag tag-green mono">10/10 Safety Evals</span>
+          </div>
+          <div class="guard-steps mono">
+            <div class="guard-row"><span><span class="ok">&#10003;</span> SQL Read-Only Write Blocker</span><span>Active</span></div>
+            <div class="guard-row"><span><span class="ok">&#10003;</span> Deterministic SQLite Execution</span><span>Zero LLM Math</span></div>
+            <div class="guard-row"><span><span class="ok">&#10003;</span> Book Size ($250.0M AUM)</span><span>12 Positions</span></div>
+            <div class="guard-row"><span>Last Query Latency</span><span id="lat-stat">1ms</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Preset PM Queries + Custom NL Query Form -->
+    <section class="prompt-band">
+      <div class="prompt-lbl mono">PRESET PORTFOLIO MANAGER QUERIES (INSTANT READ-ONLY SQL EXECUTION):</div>
+      <div id="chips" class="prompt-chips"></div>
+
+      <form id="nl-form" class="nl-form">
+        <input type="text" id="nl-input" class="input-field input-grow" placeholder="Or ask a custom question (e.g. 'Sum market value and YTD P&L by asset class')..." required />
+        <input type="password" id="nl-code" class="input-field mono input-code" placeholder="Access code" autocomplete="off" required />
+        <button type="submit" class="btn-primary">Translate &amp; Run SQL</button>
+      </form>
+      <div id="nl-status" class="card-sub"></div>
+    </section>
+
+    <!-- 3. Split Execution Workbench -->
+    <section class="workbench-grid">
+
+      <!-- Left: Generated SQL + Result Table -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="q-title" class="card-title">Query: Loading...</h2>
+            <p class="card-sub mono">Validated by sql_guard.py &rarr; Executed against read-only SQLite ledger</p>
+          </div>
+          <span id="exec-tag" class="tag tag-green mono">SQL PASS</span>
+        </div>
+
+        <div class="pad-body">
+          <div id="answer-banner" class="answer-banner"></div>
+          <div id="sql-block" class="sql-block mono"></div>
+          <div class="table-wrap">
+            <table class="mini-table">
+              <thead id="res-thead"></thead>
+              <tbody id="res-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Portfolio Ledger Preview -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Portfolio Ledger ($250.0M Book)</h2>
+            <p class="card-sub mono">Tables: positions (12 rows) &middot; risk_limits (4 rules)</p>
+          </div>
+        </div>
+        <div class="pad-body">
+          <div class="table-wrap">
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th>Sector</th>
+                  <th class="num">MV ($M)</th>
+                  <th class="num">Beta</th>
+                  <th class="num">DV01 ($k)</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-preview"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 4. Lower Workbench: 10-Case SQL Safety Evals & Risk Limits -->
+    <section class="card">
+      <div class="wb-tabs" role="tablist">
+        <button type="button" role="tab" class="wb-tab active" data-wb="evals" aria-selected="true">10-Case SQL Safety &amp; Accuracy Evals</button>
+        <button type="button" role="tab" class="wb-tab" data-wb="limits" aria-selected="false">Compliance Risk Limits Table</button>
+      </div>
+
+      <div id="wb-evals" class="wb-panel active">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Eval ID</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Verification Evidence</th>
+              </tr>
+            </thead>
+            <tbody id="evals-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="wb-limits" class="wb-panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Rule ID</th>
+                <th>Policy Description</th>
+                <th class="num">Threshold (%)</th>
+              </tr>
+            </thead>
+            <tbody id="limits-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Source: Deterministic Read-Only SQLite Portfolio Ledger &amp; SQL Injection Guardrail</span>
+      <span class="mono">Zero-data-retention mode &middot; Conflict-free XLP / XLI / XLB + ETF book</span>
+    </footer>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
